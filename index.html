@@ -468,6 +468,61 @@
       50% { transform: translateX(-25%); }
       100% { transform: translateX(0); }
     }
+
+    /* ฟองอากาศลอยในของเหลวแท็งก์สารเคมี SCADA Liquid Bubbles */
+    .tank-bubbles {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .tank-bubble {
+      position: absolute;
+      bottom: -6px;
+      background: radial-gradient(circle at 35% 35%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.2));
+      border-radius: 50%;
+      opacity: 0.6;
+      animation: riseBubble 4s infinite ease-in;
+    }
+    .tank-bubble:nth-child(1) { left: 18%; width: 5px; height: 5px; animation-duration: 3.2s; animation-delay: 0.2s; }
+    .tank-bubble:nth-child(2) { left: 52%; width: 7px; height: 7px; animation-duration: 4.6s; animation-delay: 1.1s; }
+    .tank-bubble:nth-child(3) { left: 78%; width: 4px; height: 4px; animation-duration: 3.7s; animation-delay: 2.3s; }
+    .tank-bubble:nth-child(4) { left: 34%; width: 6px; height: 6px; animation-duration: 5.1s; animation-delay: 0.7s; }
+    @keyframes riseBubble {
+      0% { transform: translateY(0) scale(0.6); opacity: 0; }
+      20% { opacity: 0.75; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(-190px) scale(1.15); opacity: 0; }
+    }
+
+    /* ไฟกระพริบสถานีตาชั่งกำลังทำงานสด SCADA Active Pulse */
+    @keyframes scadaLivePulse {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      }
+      50% {
+        box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
+      }
+    }
+    .scada-live-pulse {
+      animation: scadaLivePulse 1.8s infinite ease-out;
+      font-size: 11px !important;
+      padding: 3px 8px !important;
+    }
+    .scada-dot-pulse {
+      display: inline-block;
+      width: 6.5px;
+      height: 6.5px;
+      background-color: #10b981;
+      border-radius: 50%;
+      margin-right: 5px;
+      box-shadow: 0 0 8px #10b981;
+      vertical-align: middle;
+    }
     /* สเกลบอกระดับ % ข้างแท็งก์ */
     .tank-ruler {
       position: absolute;
@@ -614,6 +669,112 @@
       box-shadow: 0 4px 20px rgba(0,0,0,0.5);
       position: relative;
     }
+
+    /* Custom SCADA Confirm Popup (แทนที่ confirm() ของ Browser) */
+    .scada-confirm-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2050;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .scada-confirm-overlay.show {
+      display: flex;
+      opacity: 1;
+    }
+    .scada-confirm-box {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(165deg, #162032 0%, #0f172a 100%);
+      border: 1.5px solid #ef4444;
+      border-radius: 14px;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75), 0 0 28px rgba(239, 68, 68, 0.25);
+      overflow: hidden;
+      transform: scale(0.92);
+      animation: scadaPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .scada-confirm-box.theme-warning {
+      border-color: #f59e0b;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75), 0 0 28px rgba(245, 158, 11, 0.25);
+    }
+    .scada-confirm-box.theme-info {
+      border-color: #38bdf8;
+      box-shadow: 0 20px 55px rgba(0, 0, 0, 0.75), 0 0 28px rgba(56, 189, 248, 0.25);
+    }
+    @keyframes scadaPopIn {
+      from { transform: scale(0.9) translateY(8px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+    .scada-confirm-icon-ring {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+      margin: 0 auto 12px auto;
+    }
+    .scada-confirm-details {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 13px;
+    }
+    .scada-confirm-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(148, 163, 184, 0.2);
+    }
+    .scada-confirm-detail-row:last-child {
+      border-bottom: none;
+    }
+
+    /* SCADA Floating Toast Notification */
+    .scada-toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 2100;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .scada-toast {
+      pointer-events: auto;
+      min-width: 280px;
+      max-width: 400px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-left: 4px solid #10b981;
+      border-radius: 10px;
+      padding: 11px 15px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6);
+      font-size: 13.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: scadaToastIn 0.22s ease forwards;
+    }
+    .scada-toast.toast-danger { border-left-color: #ef4444; }
+    .scada-toast.toast-warning { border-left-color: #f59e0b; }
+    .scada-toast.toast-info { border-left-color: #38bdf8; }
+    @keyframes scadaToastIn {
+      from { transform: translateX(30px); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
   </style>
 </head>
 <body>
@@ -649,6 +810,9 @@
           <button class="btn btn-sm btn-outline-warning fw-semibold d-flex align-items-center gap-1" onclick="openLabelPrinterModal()" title="ตั้งค่าระบบพิมพ์ฉลากสติ๊กเกอร์ Zebra ZD421 (7cm × 4cm)">
             <i class="bi bi-printer-fill text-warning"></i> ลาเบล 7x4cm: <span id="auto-print-badge" class="badge bg-secondary">ปิดออโต้</span>
           </button>
+          <button class="btn btn-sm btn-outline-secondary fw-semibold d-flex align-items-center gap-1" id="audio-alarm-btn" onclick="toggleAudioAlarm()" title="เปิด/ปิดเสียงแจ้งเตือนอุตสาหกรรม (SCADA Chime)">
+            <i class="bi bi-volume-up-fill text-info"></i> เสียง: <span id="audio-alarm-badge" class="badge bg-secondary">ปิด</span>
+          </button>
           <div class="d-flex align-items-center gap-1 px-2 py-1 rounded bg-dark border border-secondary">
             <label for="auto-refresh-select" class="small fw-semibold text-light mb-0" style="font-size: 13px;"><i class="bi bi-stopwatch text-info me-1"></i>ออโต้:</label>
             <select id="auto-refresh-select" class="form-select form-select-sm py-0 px-2 bg-transparent text-white border-0 fw-semibold" style="width: auto; font-size: 13px; cursor: pointer;" onchange="toggleAutoRefresh(this.value)">
@@ -663,6 +827,9 @@
           </div>
           <button class="btn btn-sm btn-primary fw-semibold" onclick="refreshCurrentTab()">
             <i class="bi bi-arrow-repeat me-1"></i> รีเฟรชข้อมูล
+          </button>
+          <button class="btn btn-sm btn-outline-info fw-semibold" onclick="toggleFullscreen()" title="โหมดแสดงผลเต็มหน้าจอ (TV Wall / Control Room)">
+            <i class="bi bi-arrows-fullscreen"></i>
           </button>
           <button class="btn btn-sm btn-success fw-semibold" onclick="exportToExcel()" title="ดาวน์โหลดรายงานเป็นไฟล์ Excel">
             <i class="bi bi-file-earmark-excel me-1"></i> ส่งออก Excel
@@ -1068,8 +1235,14 @@
             เกณฑ์ตรวจจับ: ปริมาณเพิ่มขึ้น <b class="text-warning">≥ 10%</b>
           </span>
         </div>
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex align-items-center gap-2 flex-wrap">
           <span class="small fw-semibold text-white" id="refill-count-text">พบ <b class="text-warning fs-6">0</b> รายการ (แสดงหน้าละ 20 รายการ)</span>
+          <span id="refill-filter-active-badge" class="badge bg-danger bg-opacity-25 text-danger border border-danger d-none" style="cursor: pointer;" onclick="openRefillManageModal()" title="คลิกเพื่อดูสถานะการลบหรือกู้คืนประวัติ">
+            <i class="bi bi-funnel-fill me-1"></i>มีประวัติที่ถูกลบ/ล้างไว้
+          </span>
+          <button class="btn btn-sm btn-outline-danger py-0 px-2 fw-semibold" onclick="openRefillManageModal()" title="ล้างประวัติเพื่อเริ่มเก็บค่าใหม่ (ทั้งหมดหรือเฉพาะเคมี) หรือกู้คืน">
+            <i class="bi bi-trash3 me-1"></i> ล้าง / จัดการประวัติ
+          </button>
           <button class="btn btn-sm btn-outline-success py-0 px-2 fw-semibold" onclick="exportRefillToExcel()">
             <i class="bi bi-file-earmark-excel me-1"></i> ส่งออกประวัติการเติม Excel
           </button>
@@ -1129,12 +1302,13 @@
               <th style="width: 140px;">หลังเติม (L)</th>
               <th style="width: 160px;">ปริมาณที่เติม (+L)</th>
               <th style="width: 130px;">% ที่เพิ่มขึ้น</th>
-              <th style="width: 150px;">สถานะ</th>
+              <th style="width: 140px;">สถานะ</th>
+              <th style="width: 70px;">ลบ</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td colspan="10" class="text-center py-4 text-light">
+              <td colspan="11" class="text-center py-4 text-light">
                 <div class="spinner-border spinner-border-sm text-primary me-2"></div> กำลังประมวลผลข้อมูลการเติมสารเคมีจาก InfluxDB...
               </td>
             </tr>
@@ -1302,6 +1476,114 @@
       </div>
     </div>
   </div>
+
+  <!-- Modal จัดการ / ล้างประวัติการเติมสารเคมีลงแท็งก์ (ลบเฉพาะเคมี / ล้างทั้งหมด / กู้คืน) -->
+  <div class="modal fade" id="refillManageModal" tabindex="-1" aria-labelledby="refillManageModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+      <div class="modal-content bg-dark text-white border border-danger shadow-lg">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title fs-6 fw-bold text-danger" id="refillManageModalLabel">
+            <i class="bi bi-trash3-fill me-2"></i>จัดการ / ล้างประวัติการเติมสารเคมีลงแท็งก์
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="alert alert-info bg-info bg-opacity-10 border-info text-light small py-2 mb-3">
+            <i class="bi bi-cloud-check-fill text-info me-1"></i>
+            การลบหรือล้างประวัติจะถูกบันทึกและซิงค์ผ่าน <b>InfluxDB Cloud</b> ตรงกันทุกเครื่อง เพื่อเริ่มเก็บประวัติการเติมรอบใหม่ได้ทันที <b>โดยไม่ลบข้อมูลกราฟระดับสารเคมีในแท็งก์</b>
+          </div>
+
+          <!-- 1. ล้างประวัติเฉพาะสารเคมีบางตัว -->
+          <div class="p-3 mb-3 rounded bg-black bg-opacity-40 border border-warning border-opacity-50">
+            <div class="fw-bold text-warning mb-1">
+              <i class="bi bi-funnel-fill me-1"></i>1. ล้างประวัติเฉพาะสารเคมีบางตัว (เริ่มเก็บค่าใหม่เฉพาะแท็งก์ที่เลือก)
+            </div>
+            <div class="small text-light mb-2">
+              ประวัติการเติมเก่าของเคมีที่เลือกจะถูกล้างออกเป็น 0 และเริ่มนับเฉพาะการเติมใหม่ตั้งแต่เวลานี้เป็นต้นไป (เคมีตัวอื่นยังคงอยู่เหมือนเดิม)
+            </div>
+            <div class="row g-2 align-items-center">
+              <div class="col-sm-7">
+                <select id="refill-reset-chem-select" class="form-select form-select-sm bg-dark text-white border-secondary fw-semibold">
+                  <option value="NaOH50">🧪 NaOH 50% (CAUSTIC SODA 50%)</option>
+                  <option value="LS9">🫧 LS9 (SURFACTANT)</option>
+                  <option value="UD1">🧬 UD1 (POLYMER)</option>
+                  <option value="LAS">⚡ LAS (ACID)</option>
+                  <option value="DI">💧 DI Water (น้ำบริสุทธิ์)</option>
+                </select>
+              </div>
+              <div class="col-sm-5">
+                <button type="button" class="btn btn-sm btn-warning text-dark fw-bold w-100" id="btn-reset-single-chem" onclick="resetRefillHistoryByChemical()">
+                  <i class="bi bi-arrow-counterclockwise me-1"></i> ล้างเฉพาะเคมีนี้
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. ล้างประวัติทั้งหมดทุกสารเคมี -->
+          <div class="p-3 mb-3 rounded bg-danger bg-opacity-10 border border-danger border-opacity-50">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+              <div>
+                <div class="fw-bold text-danger">
+                  <i class="bi bi-exclamation-triangle-fill me-1"></i>2. ล้างประวัติการเติมทั้งหมดทุกแท็งก์
+                </div>
+                <div class="small text-light">
+                  เคลียร์รายการเก่าของสารเคมีทั้ง 5 แท็งก์ทิ้งทั้งหมด เพื่อเริ่มนับเก็บค่าใหม่ตั้งแต่เวลาปัจจุบันเป็นต้นไป
+                </div>
+              </div>
+              <button type="button" class="btn btn-sm btn-danger fw-bold px-3" id="btn-reset-all-refill" onclick="resetAllRefillHistory()">
+                <i class="bi bi-trash3-fill me-1"></i> ล้างทั้งหมด & เริ่มเก็บใหม่
+              </button>
+            </div>
+          </div>
+
+          <!-- 3. สถานะการล้าง / รายการที่ถูกลบไว้ และกู้คืน -->
+          <div class="p-3 rounded bg-black bg-opacity-40 border border-secondary">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+              <div class="fw-bold text-info small">
+                <i class="bi bi-clock-history me-1"></i>สถานะการล้าง / รายการที่ลบไว้ในระบบ
+              </div>
+              <button type="button" class="btn btn-sm btn-outline-info py-0 px-2 fw-semibold d-none" id="btn-restore-all-refill" onclick="restoreAllRefillHistory()">
+                <i class="bi bi-arrow-clockwise me-1"></i> กู้คืนประวัติที่ลบทั้งหมด
+              </button>
+            </div>
+            <div id="refill-manage-status-list" class="small text-light">
+              ยังไม่มีการลบหรือล้างประวัติการเติม
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer border-secondary d-flex justify-content-between">
+          <span class="small text-light" id="refill-manage-sync-msg"></span>
+          <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">ปิดหน้าต่าง</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom SCADA Confirmation Popup (ป๊อปอัปยืนยันสไตล์ SCADA Dark Theme) -->
+  <div id="scadaConfirmOverlay" class="scada-confirm-overlay" role="dialog" aria-modal="true" onclick="if (event.target === this) resolveScadaConfirm(false);">
+    <div id="scadaConfirmBox" class="scada-confirm-box">
+      <div class="p-4 text-center">
+        <div id="scadaConfirmIconRing" class="scada-confirm-icon-ring bg-danger bg-opacity-25 text-danger border border-danger">
+          <i id="scadaConfirmIcon" class="bi bi-trash3-fill"></i>
+        </div>
+        <h5 id="scadaConfirmTitle" class="fw-bold text-white mb-1 fs-5">ยืนยันการทำรายการ</h5>
+        <p id="scadaConfirmSubtitle" class="small text-light mb-3" style="opacity: 0.9;"></p>
+        <div id="scadaConfirmDetails" class="scada-confirm-details text-start mb-3 d-none"></div>
+        <div id="scadaConfirmNote" class="small text-info mb-3 d-none"></div>
+        <div class="d-flex gap-2 justify-content-center mt-2">
+          <button type="button" id="scadaConfirmCancelBtn" class="btn btn-outline-secondary text-white fw-semibold px-4" onclick="resolveScadaConfirm(false)">
+            <i class="bi bi-x-lg me-1"></i>ยกเลิก
+          </button>
+          <button type="button" id="scadaConfirmOkBtn" class="btn btn-danger fw-bold px-4" onclick="resolveScadaConfirm(true)">
+            <i class="bi bi-trash3-fill me-1"></i>ยืนยันการลบ
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCADA Floating Toast Container -->
+  <div id="scadaToastContainer" class="scada-toast-container"></div>
 
   <!-- DOM Container สำหรับพิมพ์ฉลาก 70mm x 40mm ออกเครื่องพิมพ์ Zebra ZD421 โดยเฉพาะ (ขนาดปลอดภัย 65mm x 35mm ขอบเซฟตี้ ไม่ล้นขอบ 100%) -->
   <div id="zebra-print-area">
@@ -1516,6 +1798,7 @@
     window.onload = function() {
       startLiveClock();
       initAutoPrintUI();
+      initAudioAlarmUI();
       checkUrlVerificationPopup();
       loadData(false);
       
@@ -1538,6 +1821,107 @@
         });
       }
     };
+
+    // =========================================================================
+    // ระบบเสียงแจ้งเตือนอุตสาหกรรม (SCADA Industrial Audio Synthesizer - Web Audio API)
+    // =========================================================================
+    var isAudioAlarmEnabled = localStorage.getItem('scadaAudioAlarm') === 'true';
+    var lastTankAlarmTime = 0;
+
+    function initAudioAlarmUI() {
+      var btn = document.getElementById('audio-alarm-btn');
+      var badge = document.getElementById('audio-alarm-badge');
+      if (btn && badge) {
+        if (isAudioAlarmEnabled) {
+          badge.className = 'badge bg-success';
+          badge.innerText = 'เปิด';
+          btn.className = 'btn btn-sm btn-outline-success fw-semibold d-flex align-items-center gap-1';
+        } else {
+          badge.className = 'badge bg-secondary';
+          badge.innerText = 'ปิด';
+          btn.className = 'btn btn-sm btn-outline-secondary fw-semibold d-flex align-items-center gap-1';
+        }
+      }
+    }
+
+    function toggleAudioAlarm() {
+      isAudioAlarmEnabled = !isAudioAlarmEnabled;
+      localStorage.setItem('scadaAudioAlarm', String(isAudioAlarmEnabled));
+      initAudioAlarmUI();
+      if (isAudioAlarmEnabled) {
+        playScadaChime('success');
+      }
+    }
+
+    function playScadaChime(type) {
+      if (!isAudioAlarmEnabled) return;
+      try {
+        var AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        var ctx = new AudioCtx();
+        var now = ctx.currentTime;
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        if (type === 'alarm') {
+          // เสียงเตือนไซเรนระดับต่ำ (Two-tone SCADA Alarm)
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(880, now);
+          osc.frequency.setValueAtTime(587.33, now + 0.15);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+          osc.start(now);
+          osc.stop(now + 0.45);
+        } else if (type === 'print') {
+          // เสียงเมื่อพิมพ์สติ๊กเกอร์สำเร็จ (Digital Chime C-E-G)
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.08);
+          osc.frequency.setValueAtTime(783.99, now + 0.16);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+          osc.start(now);
+          osc.stop(now + 0.38);
+        } else {
+          // เสียงกระดิ่งนุ่มนวล
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(659.25, now);
+          gain.gain.setValueAtTime(0.08, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        }
+      } catch (e) {
+        console.warn('Web Audio error:', e);
+      }
+    }
+
+    function triggerLowTankAudioAlarm() {
+      var now = Date.now();
+      if (now - lastTankAlarmTime > 30000) { // เตือนซ้ำทุก 30 วินาทีเพื่อไม่ให้รบกวนเกินไป
+        lastTankAlarmTime = now;
+        playScadaChime('alarm');
+      }
+    }
+
+    // ฟังก์ชันสลับโหมดจอใหญ่ห้องควบคุม (Fullscreen TV Wall Kiosk Mode)
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        if (document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen();
+        } else if (document.documentElement.webkitRequestFullscreen) {
+          document.documentElement.webkitRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        }
+      }
+    }
 
     // อัปเดตตัวเลขแสดงผลของเกณฑ์ % บน Navbar
     function updateToleranceBadge(val) {
@@ -1827,6 +2211,7 @@
     // ฟังก์ชันสั่งพิมพ์สติ๊กเกอร์ (เรียก window.print())
     function executePrint(data) {
       populatePrintArea(data);
+      playScadaChime('print');
       // หน่วงเวลาเล็กน้อยให้ QR Code เรนเดอร์เสร็จสมบูรณ์
       setTimeout(function() {
         window.print();
@@ -2371,12 +2756,14 @@
         }
 
         var modeBadgeClass = scaleInfo.mode === 'Mode Weight' ? 'bg-success' : 'bg-primary';
+        var isRecent = dateObj && ((Date.now() - dateObj.getTime()) < 60 * 60 * 1000); // มีการชั่งใน 1 ชม. ล่าสุด
+        var liveBadge = isRecent ? '<span class="badge bg-success bg-opacity-25 text-success border border-success scada-live-pulse ms-1"><span class="scada-dot-pulse"></span>ACTIVE</span>' : '';
 
         html += '<div class="col-md-6 col-lg-4 col-xl">';
         html += '  <div class="station-mimic-card">';
         html += '    <div class="d-flex justify-content-between align-items-center mb-1">';
         html += '      <span class="fw-bold text-white text-truncate" title="' + item.name + '">🧪 ' + scaleInfo.chemical + '</span>';
-        html += '      <span class="badge ' + modeBadgeClass + ' small">' + scaleInfo.mode + '</span>';
+        html += '      <div class="d-flex align-items-center gap-1"><span class="badge ' + modeBadgeClass + ' small">' + scaleInfo.mode + '</span>' + liveBadge + '</div>';
         html += '    </div>';
         html += '    <div class="small mb-2 fw-semibold" style="color: #93c5fd;"><i class="bi bi-clock me-1"></i>' + dateStr + '</div>';
 
@@ -3398,6 +3785,12 @@
               '<div class="tank-cylinder">' +
                 '<div class="tank-liquid" style="height: ' + pct.toFixed(1) + '%; background: ' + spec.colorGrad + ';">' +
                   '<div class="tank-liquid-wave"></div>' +
+                  '<div class="tank-bubbles">' +
+                    '<div class="tank-bubble"></div>' +
+                    '<div class="tank-bubble"></div>' +
+                    '<div class="tank-bubble"></div>' +
+                    '<div class="tank-bubble"></div>' +
+                  '</div>' +
                 '</div>' +
                 '<div class="tank-pct-bubble' + bubbleAlertClass + '" style="border-color: ' + (isLow ? '#ef4444' : spec.color) + ';">' +
                   pct.toFixed(1) + '%' +
@@ -3428,6 +3821,9 @@
                 '<div class="tank-readout-label"><i class="bi bi-arrows-expand me-1"></i>พื้นที่ว่าง (Ullage)</div>' +
                 '<div class="tank-readout-val text-success">' + Number(ullage.toFixed(1)).toLocaleString() + ' <span class="small fw-normal text-light">L</span></div>' +
               '</div>' +
+            '</div>' +
+            '<div class="mt-2 text-center">' +
+              (isLow ? '<span class="badge bg-danger bg-opacity-25 text-danger border border-danger small py-1 px-2 w-100"><i class="bi bi-exclamation-triangle-fill me-1"></i>ระดับต่ำกว่า 20% ควรเตรียมเติมสาร</span>' : '<span class="badge bg-dark border border-secondary text-info small py-1 px-2 w-100"><i class="bi bi-shield-check text-success me-1"></i>ปริมาณพร้อมใช้งานปกติ</span>') +
             '</div>' +
             '<div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top border-secondary small text-light" style="font-size: 11px;">' +
               '<span><i class="bi bi-clock me-1"></i>ตรวจวัดล่าสุด:</span>' +
@@ -3494,6 +3890,7 @@
           stockStatusEl.className = 'fs-5 fw-bold text-danger';
           stockStatusEl.innerText = '⚠️ มีแท็งก์ระดับต่ำ ' + lowCount + ' แท็งก์';
           stockHintEl.innerText = 'กรุณาตรวจสอบและเตรียมเติมสารเคมีเข้าแท็งก์';
+          triggerLowTankAudioAlarm();
         } else {
           stockStatusEl.className = 'fs-5 fw-bold text-success';
           stockStatusEl.innerText = 'อยู่ในเกณฑ์ปกติทุกแท็งก์';
@@ -3584,7 +3981,7 @@
 
       var refillTbody = document.querySelector('#refill-history-table tbody');
       if (refillTbody) {
-        refillTbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-light"><div class="spinner-border spinner-border-sm text-primary me-2"></div> กำลังดึงและวิเคราะห์ประวัติการเติมสารเคมี...</td></tr>';
+        refillTbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-light"><div class="spinner-border spinner-border-sm text-primary me-2"></div> กำลังดึงและวิเคราะห์ประวัติการเติมสารเคมี...</td></tr>';
       }
 
       var startIso = startDate.toISOString();
@@ -3598,28 +3995,523 @@
                  '  |> yield(name: "mean")';
 
       try {
-        var csv = await queryInflux(flux);
+        var results = await Promise.all([queryInflux(flux), loadRefillFilterConfig()]);
+        var csv = results[0];
         var parsedSeries = parseTimeSeriesCsv(csv);
         tankHistoryPoints = parsedSeries;
 
         // ตรวจจับเหตุการณ์เติมสารเคมีตามเงื่อนไข: ปริมาณเพิ่มขึ้น >= 10%
-        var allRefills = detectRefillsFromPoints(parsedSeries, 10.0);
-        detectedRefillEvents = allRefills;
+        rawDetectedRefillEvents = detectRefillsFromPoints(parsedSeries, 10.0);
 
-        // กรองตามสารเคมีที่เลือก
-        var filteredRefills = allRefills.filter(function(r) {
-          if (selectedChem === 'ALL') return true;
-          return r.tankKey === selectedChem;
-        });
-
-        renderRefillTableAndKPI(filteredRefills);
+        // กรองรายการที่ถูกลบ / ถูกล้างประวัติออก แล้วแสดงผล
+        reapplyRefillFiltersAndRender();
         renderHistoricalTrendChart(parsedSeries, selectedChem, daySpan);
 
       } catch (err) {
         console.error('Error in filterTankHistory:', err);
         if (refillTbody) {
-          refillTbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>เกิดข้อผิดพลาดในการดึงข้อมูล: ' + err.message + '</td></tr>';
+          refillTbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-danger"><i class="bi bi-exclamation-triangle me-1"></i>เกิดข้อผิดพลาดในการดึงข้อมูล: ' + err.message + '</td></tr>';
         }
+      }
+    }
+
+    // ========================================================
+    // ระบบลบ / ล้างประวัติการเติมสารเคมีลงแท็งก์ (ซิงค์ InfluxDB Cloud ทุกเครื่อง)
+    // รองรับ: ลบทีละรายการ, ล้างเฉพาะเคมีบางตัว, ล้างทั้งหมดเพื่อเริ่มเก็บใหม่, และกู้คืน
+    // ========================================================
+    var rawDetectedRefillEvents = [];
+    var refillFilterConfig = {
+      resetAllTs: 0,
+      resetByTank: {},
+      deletedItems: []
+    };
+
+    function getDefaultRefillFilterConfig() {
+      return { resetAllTs: 0, resetByTank: {}, deletedItems: [] };
+    }
+
+    function normalizeRefillFilterConfig(obj) {
+      var def = getDefaultRefillFilterConfig();
+      if (!obj || typeof obj !== 'object') return def;
+      return {
+        resetAllTs: Number(obj.resetAllTs) || 0,
+        resetByTank: (obj.resetByTank && typeof obj.resetByTank === 'object') ? obj.resetByTank : {},
+        deletedItems: Array.isArray(obj.deletedItems) ? obj.deletedItems : []
+      };
+    }
+
+    // โหลดค่าเบื้องต้นจาก localStorage ทันที
+    (function initLocalRefillFilterConfig() {
+      try {
+        var saved = localStorage.getItem('tankRefillFilterConfig');
+        if (saved) refillFilterConfig = normalizeRefillFilterConfig(JSON.parse(saved));
+      } catch (e) {}
+    })();
+
+    function parseRefillFilterCsv(csv) {
+      if (!csv || !csv.trim()) return null;
+      var lines = csv.trim().split('\n');
+      var header = null;
+      for (var i = 0; i < lines.length; i++) {
+        var l = lines[i].trim();
+        if (!l || l.charAt(0) === '#') continue;
+        var parts = parseCSVLine(l);
+        if (!header) {
+          header = parts;
+          continue;
+        }
+        var valIdx = header.indexOf('_value');
+        if (valIdx > -1 && parts[valIdx] !== undefined && parts[valIdx] !== '') {
+          try {
+            var decoded = decodeURIComponent(parts[valIdx]);
+            return normalizeRefillFilterConfig(JSON.parse(decoded));
+          } catch (e) {
+            try {
+              return normalizeRefillFilterConfig(JSON.parse(parts[valIdx]));
+            } catch (e2) {}
+          }
+        }
+      }
+      return null;
+    }
+
+    async function loadRefillFilterConfig() {
+      try {
+        var fluxCfg = 'from(bucket: "' + INFLUX_CONFIG.bucket + '")\n' +
+                      '  |> range(start: 0)\n' +
+                      '  |> filter(fn: (r) => r._measurement == "system_config" and r._field == "refill_filter_data")\n' +
+                      '  |> last()';
+        var csv = await queryInflux(fluxCfg);
+        var cloudCfg = parseRefillFilterCsv(csv);
+        if (cloudCfg) {
+          refillFilterConfig = cloudCfg;
+          localStorage.setItem('tankRefillFilterConfig', JSON.stringify(refillFilterConfig));
+        }
+      } catch (err) {
+        console.warn('Load refill filter config from InfluxDB failed (using local cache):', err);
+      }
+      return refillFilterConfig;
+    }
+
+    async function saveRefillFilterConfig(statusMsg) {
+      // จำกัดจำนวนรายการที่ลบทีละอันไว้ไม่เกิน 200 รายการล่าสุดเพื่อความเร็ว
+      if (refillFilterConfig.deletedItems.length > 200) {
+        refillFilterConfig.deletedItems = refillFilterConfig.deletedItems.slice(-200);
+      }
+      localStorage.setItem('tankRefillFilterConfig', JSON.stringify(refillFilterConfig));
+
+      var msgEl = document.getElementById('refill-manage-sync-msg');
+      if (msgEl) msgEl.innerHTML = '<span class="text-warning"><i class="bi bi-arrow-repeat me-1"></i>กำลังซิงค์ขึ้น InfluxDB Cloud...</span>';
+
+      try {
+        var encoded = encodeURIComponent(JSON.stringify(refillFilterConfig));
+        var epochSec = Math.floor(Date.now() / 1000);
+        var line = 'system_config,setting=refill_filter refill_filter_data="' + encoded + '" ' + epochSec;
+        await writeInfluxPoint(line);
+        if (msgEl) {
+          msgEl.innerHTML = '<span class="text-success"><i class="bi bi-cloud-check-fill me-1"></i>' + (statusMsg || 'บันทึกและซิงค์ทุกเครื่องเรียบร้อยแล้ว') + '</span>';
+        }
+      } catch (err) {
+        console.warn('Save refill filter config to InfluxDB failed:', err);
+        if (msgEl) {
+          msgEl.innerHTML = '<span class="text-warning"><i class="bi bi-exclamation-circle me-1"></i>บันทึกในเครื่องนี้แล้ว (ซิงค์ Cloud ไม่สำเร็จ: ' + err.message + ')</span>';
+        }
+      }
+    }
+
+    function applyRefillFilterConfig(events) {
+      if (!events || events.length === 0) return [];
+      var resetAllTs = Number(refillFilterConfig.resetAllTs) || 0;
+      var resetByTank = refillFilterConfig.resetByTank || {};
+      var deletedItems = refillFilterConfig.deletedItems || [];
+      var OVERLAP_BUFFER_MS = 15 * 60 * 1000; // เผื่อระยะเวลา 15 นาทีกรณีเปลี่ยนช่วงเวลา (aggWindow เปลี่ยน)
+
+      return events.filter(function(ev) {
+        var evStart = new Date(ev.startTime).getTime();
+        var evEnd = new Date(ev.endTime).getTime();
+
+        // 1. ตรวจว่าอยู่ก่อนเวลาล้างประวัติทั้งหมดหรือไม่
+        if (resetAllTs > 0 && evStart <= resetAllTs) return false;
+
+        // 2. ตรวจว่าอยู่ก่อนเวลาล้างประวัติเฉพาะเคมีนี้หรือไม่
+        var tankResetTs = Number(resetByTank[ev.tankKey]) || 0;
+        if (tankResetTs > 0 && evStart <= tankResetTs) return false;
+
+        // 3. ตรวจว่าตรงกับรายการที่กดลบทีละรายการหรือไม่
+        for (var i = 0; i < deletedItems.length; i++) {
+          var del = deletedItems[i];
+          if (del.tankKey === ev.tankKey) {
+            if (evStart <= (del.endMs + OVERLAP_BUFFER_MS) && evEnd >= (del.startMs - OVERLAP_BUFFER_MS)) {
+              return false;
+            }
+          }
+        }
+        return true;
+      });
+    }
+
+    function hasActiveRefillFilters() {
+      var hasResetAll = (Number(refillFilterConfig.resetAllTs) || 0) > 0;
+      var hasTankReset = Object.keys(refillFilterConfig.resetByTank || {}).some(function(k) {
+        return (Number(refillFilterConfig.resetByTank[k]) || 0) > 0;
+      });
+      var hasDeleted = (refillFilterConfig.deletedItems || []).length > 0;
+      return hasResetAll || hasTankReset || hasDeleted;
+    }
+
+    function updateRefillFilterBadgeUI() {
+      var badge = document.getElementById('refill-filter-active-badge');
+      if (!badge) return;
+      if (hasActiveRefillFilters()) {
+        badge.classList.remove('d-none');
+      } else {
+        badge.classList.add('d-none');
+      }
+    }
+
+    function reapplyRefillFiltersAndRender() {
+      var activeEvents = applyRefillFilterConfig(rawDetectedRefillEvents);
+      detectedRefillEvents = activeEvents;
+
+      var chemEl = document.getElementById('tank-history-chem');
+      var selectedChem = chemEl ? chemEl.value : 'ALL';
+
+      var filteredRefills = activeEvents.filter(function(r) {
+        if (selectedChem === 'ALL') return true;
+        return r.tankKey === selectedChem;
+      });
+
+      renderRefillTableAndKPI(filteredRefills);
+      updateRefillFilterBadgeUI();
+      renderRefillManageStatus();
+    }
+
+    // ========================================================
+    // Custom SCADA Confirm Popup & Toast Notification (แทนที่ confirm() ของ Browser)
+    // ========================================================
+    var _scadaConfirmResolver = null;
+
+    function showScadaConfirm(opts) {
+      opts = opts || {};
+      var overlay = document.getElementById('scadaConfirmOverlay');
+      var box = document.getElementById('scadaConfirmBox');
+      var iconRing = document.getElementById('scadaConfirmIconRing');
+      var iconEl = document.getElementById('scadaConfirmIcon');
+      var titleEl = document.getElementById('scadaConfirmTitle');
+      var subEl = document.getElementById('scadaConfirmSubtitle');
+      var detailsEl = document.getElementById('scadaConfirmDetails');
+      var noteEl = document.getElementById('scadaConfirmNote');
+      var okBtn = document.getElementById('scadaConfirmOkBtn');
+      var cancelBtn = document.getElementById('scadaConfirmCancelBtn');
+
+      var theme = opts.theme || 'danger'; // 'danger' | 'warning' | 'info'
+      box.className = 'scada-confirm-box' + (theme !== 'danger' ? (' theme-' + theme) : '');
+
+      if (theme === 'warning') {
+        iconRing.className = 'scada-confirm-icon-ring bg-warning bg-opacity-25 text-warning border border-warning';
+        okBtn.className = 'btn btn-warning text-dark fw-bold px-4';
+      } else if (theme === 'info') {
+        iconRing.className = 'scada-confirm-icon-ring bg-info bg-opacity-25 text-info border border-info';
+        okBtn.className = 'btn btn-info text-dark fw-bold px-4';
+      } else {
+        iconRing.className = 'scada-confirm-icon-ring bg-danger bg-opacity-25 text-danger border border-danger';
+        okBtn.className = 'btn btn-danger fw-bold px-4';
+      }
+
+      iconEl.className = 'bi ' + (opts.icon || 'bi-trash3-fill');
+      titleEl.innerText = opts.title || 'ยืนยันการทำรายการ';
+      subEl.innerText = opts.subtitle || '';
+      subEl.style.display = opts.subtitle ? 'block' : 'none';
+
+      if (Array.isArray(opts.details) && opts.details.length > 0) {
+        detailsEl.innerHTML = opts.details.map(function(row) {
+          return '<div class="scada-confirm-detail-row">' +
+            '<span class="text-light" style="opacity:0.8;">' + row.label + '</span>' +
+            '<span class="fw-bold ' + (row.valClass || 'text-white') + '">' + row.value + '</span>' +
+          '</div>';
+        }).join('');
+        detailsEl.classList.remove('d-none');
+      } else {
+        detailsEl.innerHTML = '';
+        detailsEl.classList.add('d-none');
+      }
+
+      if (opts.note) {
+        noteEl.innerHTML = '<i class="bi bi-cloud-check me-1"></i>' + opts.note;
+        noteEl.classList.remove('d-none');
+      } else {
+        noteEl.innerHTML = '';
+        noteEl.classList.add('d-none');
+      }
+
+      okBtn.innerHTML = '<i class="bi ' + (opts.okIcon || 'bi-check-lg') + ' me-1"></i>' + (opts.confirmText || 'ยืนยัน');
+      cancelBtn.innerHTML = '<i class="bi bi-x-lg me-1"></i>' + (opts.cancelText || 'ยกเลิก');
+
+      // รีเซ็ต animation
+      box.style.animation = 'none';
+      void box.offsetWidth;
+      box.style.animation = '';
+
+      overlay.classList.add('show');
+
+      return new Promise(function(resolve) {
+        _scadaConfirmResolver = resolve;
+      });
+    }
+
+    function resolveScadaConfirm(result) {
+      var overlay = document.getElementById('scadaConfirmOverlay');
+      if (overlay) overlay.classList.remove('show');
+      if (_scadaConfirmResolver) {
+        var fn = _scadaConfirmResolver;
+        _scadaConfirmResolver = null;
+        fn(!!result);
+      }
+    }
+
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape' && _scadaConfirmResolver) {
+        resolveScadaConfirm(false);
+      }
+    });
+
+    function showScadaToast(message, type) {
+      var container = document.getElementById('scadaToastContainer');
+      if (!container) return;
+      var t = type || 'success';
+      var iconMap = {
+        success: 'bi-check-circle-fill text-success',
+        danger: 'bi-trash3-fill text-danger',
+        warning: 'bi-exclamation-triangle-fill text-warning',
+        info: 'bi-info-circle-fill text-info'
+      };
+      var toast = document.createElement('div');
+      toast.className = 'scada-toast toast-' + t;
+      toast.innerHTML = '<i class="bi ' + (iconMap[t] || iconMap.success) + ' fs-5"></i><span>' + message + '</span>';
+      container.appendChild(toast);
+      setTimeout(function() {
+        toast.style.transition = 'opacity 0.25s ease, transform 0.25s ease';
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateX(20px)';
+        setTimeout(function() {
+          if (toast.parentNode) toast.parentNode.removeChild(toast);
+        }, 260);
+      }, 3200);
+    }
+
+    // ลบประวัติการเติมทีละรายการ (ปุ่มถังขยะท้ายแถว)
+    async function deleteSingleRefillEvent(globalIdx) {
+      if (!currentRefillList || globalIdx < 0 || globalIdx >= currentRefillList.length) return;
+      var ev = currentRefillList[globalIdx];
+      var startStr = new Date(ev.startTime).toLocaleString('th-TH');
+      var addedStr = '+' + Number(ev.addedVol.toFixed(1)).toLocaleString() + ' L (+' + ev.pct.toFixed(1) + '%)';
+
+      var ok = await showScadaConfirm({
+        theme: 'danger',
+        icon: 'bi-trash3-fill',
+        title: 'ยืนยันลบประวัติการเติมรายการนี้?',
+        subtitle: 'รายการที่เลือกจะถูกซ่อนออกจากตาราง ยอดสรุป และไฟล์ส่งออก Excel',
+        details: [
+          { label: 'แท็งก์ / สารเคมี', value: ev.icon + ' ' + ev.chemName, valClass: 'text-warning' },
+          { label: 'วัน-เวลาเริ่มเติม', value: startStr, valClass: 'text-info font-monospace' },
+          { label: 'ปริมาณที่เติม', value: addedStr, valClass: 'text-success' }
+        ],
+        note: 'ซิงค์ลบออกทุกเครื่อง และสามารถกู้คืนได้ในปุ่ม "ล้าง / จัดการประวัติ"',
+        confirmText: 'ยืนยันการลบ',
+        okIcon: 'bi-trash3-fill'
+      });
+      if (!ok) return;
+
+      refillFilterConfig.deletedItems.push({
+        tankKey: ev.tankKey,
+        chemName: ev.shortName || ev.chemName,
+        startMs: new Date(ev.startTime).getTime(),
+        endMs: new Date(ev.endTime).getTime(),
+        addedVol: Number(ev.addedVol.toFixed(1)),
+        deletedAt: Date.now()
+      });
+
+      reapplyRefillFiltersAndRender();
+      await saveRefillFilterConfig('ลบรายการ ' + ev.shortName + ' เรียบร้อยแล้ว');
+      showScadaToast('ลบรายการเติม ' + ev.shortName + ' (' + addedStr + ') เรียบร้อยแล้ว', 'danger');
+    }
+
+    // เปิด Modal จัดการ / ล้างประวัติการเติม
+    function openRefillManageModal() {
+      // ถ้าผู้ใช้กรองเคมีตัวใดตัวหนึ่งอยู่ ให้เลือกเคมีตัวนั้นใน Dropdown ให้อัตโนมัติ
+      var chemFilterEl = document.getElementById('tank-history-chem');
+      var resetSelectEl = document.getElementById('refill-reset-chem-select');
+      if (chemFilterEl && resetSelectEl && chemFilterEl.value !== 'ALL') {
+        resetSelectEl.value = chemFilterEl.value;
+      }
+
+      var msgEl = document.getElementById('refill-manage-sync-msg');
+      if (msgEl) msgEl.innerHTML = '';
+
+      renderRefillManageStatus();
+      var modalEl = document.getElementById('refillManageModal');
+      var modal = bootstrap.Modal.getOrCreateInstance(modalEl);
+      modal.show();
+    }
+
+    // ล้างประวัติเฉพาะสารเคมีที่เลือก เพื่อเริ่มเก็บค่าใหม่
+    async function resetRefillHistoryByChemical() {
+      var selectEl = document.getElementById('refill-reset-chem-select');
+      if (!selectEl) return;
+      var tankKey = selectEl.value;
+      var spec = TANK_SPECS[tankKey] || { name: tankKey, shortName: tankKey, icon: '🧪' };
+
+      var ok = await showScadaConfirm({
+        theme: 'warning',
+        icon: 'bi-arrow-counterclockwise',
+        title: 'ล้างประวัติเฉพาะ ' + spec.shortName + '?',
+        subtitle: 'เคลียร์ประวัติการเติมเก่าเฉพาะแท็งก์นี้เป็น 0 เพื่อเริ่มนับรอบใหม่ตั้งแต่ตอนนี้',
+        details: [
+          { label: 'สารเคมีที่ล้าง', value: (spec.icon || '') + ' ' + spec.name, valClass: 'text-warning' },
+          { label: 'สารเคมีแท็งก์อื่น', value: 'คงอยู่ตามปกติ ไม่ถูกลบ', valClass: 'text-success' },
+          { label: 'กราฟระดับแท็งก์', value: 'ไม่ถูกลบ', valClass: 'text-info' }
+        ],
+        note: 'การเติมรอบใหม่หลังจากเวลานี้จะถูกบันทึกตามปกติ และสามารถกู้คืนภายหลังได้',
+        confirmText: 'ล้างเฉพาะเคมีนี้',
+        okIcon: 'bi-arrow-counterclockwise'
+      });
+      if (!ok) return;
+
+      var nowMs = Date.now();
+      refillFilterConfig.resetByTank[tankKey] = nowMs;
+      // เคลียร์ deletedItems เก่าของเคมีตัวนี้ที่อยู่ก่อนเวลา reset
+      refillFilterConfig.deletedItems = (refillFilterConfig.deletedItems || []).filter(function(d) {
+        return !(d.tankKey === tankKey && d.startMs <= nowMs);
+      });
+
+      reapplyRefillFiltersAndRender();
+      await saveRefillFilterConfig('ล้างประวัติเฉพาะ ' + spec.shortName + ' และเริ่มเก็บค่าใหม่แล้ว');
+      showScadaToast('ล้างประวัติเฉพาะ ' + spec.shortName + ' และเริ่มเก็บค่าใหม่แล้ว', 'warning');
+    }
+
+    // ล้างประวัติทั้งหมดทุกแท็งก์ เพื่อเริ่มเก็บค่าใหม่ตั้งแต่ตอนนี้
+    async function resetAllRefillHistory() {
+      var ok = await showScadaConfirm({
+        theme: 'danger',
+        icon: 'bi-exclamation-triangle-fill',
+        title: 'ล้างประวัติการเติมทั้งหมดทุกแท็งก์?',
+        subtitle: 'เคลียร์ประวัติการเติมเก่าของสารเคมีทั้ง 5 แท็งก์เป็น 0 เพื่อเริ่มเก็บค่าใหม่ทั้งหมด',
+        details: [
+          { label: 'ขอบเขตที่ล้าง', value: 'ทุกแท็งก์ (NaOH 50%, LS9, UD1, LAS, DI)', valClass: 'text-danger' },
+          { label: 'การเก็บค่าใหม่', value: 'เริ่มนับใหม่ตั้งแต่เวลานี้เป็นต้นไป', valClass: 'text-warning' },
+          { label: 'กราฟระดับแท็งก์', value: 'คงอยู่ครบสมบูรณ์ ไม่ถูกลบ', valClass: 'text-info' }
+        ],
+        note: 'ซิงค์ทุกเครื่องผ่าน InfluxDB Cloud และสามารถกดกู้คืนได้ภายหลัง',
+        confirmText: 'ยืนยันล้างทั้งหมด',
+        okIcon: 'bi-trash3-fill'
+      });
+      if (!ok) return;
+
+      refillFilterConfig = {
+        resetAllTs: Date.now(),
+        resetByTank: {},
+        deletedItems: []
+      };
+
+      reapplyRefillFiltersAndRender();
+      await saveRefillFilterConfig('ล้างประวัติการเติมทั้งหมดและเริ่มเก็บค่าใหม่แล้ว');
+      showScadaToast('ล้างประวัติการเติมทั้งหมดและเริ่มเก็บค่าใหม่แล้ว', 'danger');
+    }
+
+    // กู้คืนเฉพาะการล้างของเคมี 1 ตัว
+    async function restoreSingleTankReset(tankKey) {
+      if (refillFilterConfig.resetByTank && refillFilterConfig.resetByTank[tankKey]) {
+        delete refillFilterConfig.resetByTank[tankKey];
+        reapplyRefillFiltersAndRender();
+        await saveRefillFilterConfig('กู้คืนประวัติของ ' + tankKey + ' เรียบร้อยแล้ว');
+        showScadaToast('กู้คืนประวัติการเติมของ ' + tankKey + ' เรียบร้อยแล้ว', 'info');
+      }
+    }
+
+    // กู้คืนเฉพาะการล้างทั้งหมด
+    async function restoreResetAllOnly() {
+      refillFilterConfig.resetAllTs = 0;
+      reapplyRefillFiltersAndRender();
+      await saveRefillFilterConfig('ยกเลิกการล้างประวัติทั้งหมดแล้ว');
+      showScadaToast('กู้คืนประวัติการเติมทั้งหมดกลับมาแล้ว', 'info');
+    }
+
+    // กู้คืนเฉพาะรายการที่ลบทีละอัน
+    async function restoreDeletedItemsOnly() {
+      refillFilterConfig.deletedItems = [];
+      reapplyRefillFiltersAndRender();
+      await saveRefillFilterConfig('กู้คืนรายการที่ลบรายแถวทั้งหมดแล้ว');
+      showScadaToast('กู้คืนรายการที่ลบทีละแถวทั้งหมดแล้ว', 'info');
+    }
+
+    // กู้คืนประวัติการเติมที่ลบ/ล้างไว้ทั้งหมด
+    async function restoreAllRefillHistory() {
+      var ok = await showScadaConfirm({
+        theme: 'info',
+        icon: 'bi-arrow-clockwise',
+        title: 'กู้คืนประวัติการเติมทั้งหมด?',
+        subtitle: 'ประวัติการเติมที่เคยลบทีละรายการหรือล้างไว้ทั้งหมด จะกลับมาแสดงในตารางตามเดิม',
+        note: 'การกู้คืนจะซิงค์ไปยังทุกเครื่องผ่าน InfluxDB Cloud',
+        confirmText: 'ยืนยันกู้คืนทั้งหมด',
+        okIcon: 'bi-arrow-clockwise'
+      });
+      if (!ok) return;
+
+      refillFilterConfig = getDefaultRefillFilterConfig();
+      reapplyRefillFiltersAndRender();
+      await saveRefillFilterConfig('กู้คืนประวัติการเติมทั้งหมดเรียบร้อยแล้ว');
+      showScadaToast('กู้คืนประวัติการเติมทั้งหมดกลับมาเรียบร้อยแล้ว', 'success');
+    }
+
+    // แสดงรายการสถานะการลบ/ล้างใน Modal
+    function renderRefillManageStatus() {
+      var listEl = document.getElementById('refill-manage-status-list');
+      var restoreAllBtn = document.getElementById('btn-restore-all-refill');
+      if (!listEl) return;
+
+      var itemsHtml = [];
+
+      if ((Number(refillFilterConfig.resetAllTs) || 0) > 0) {
+        var allTimeStr = new Date(refillFilterConfig.resetAllTs).toLocaleString('th-TH');
+        itemsHtml.push(
+          '<div class="d-flex justify-content-between align-items-center py-1 border-bottom border-secondary">' +
+            '<span><i class="bi bi-trash3 text-danger me-1"></i>ล้างประวัติ<b>ทั้งหมดทุกแท็งก์</b> เริ่มเก็บใหม่ตั้งแต่: <b class="text-warning">' + allTimeStr + '</b></span>' +
+            '<button type="button" class="btn btn-xs btn-outline-info py-0 px-2" style="font-size:11px;" onclick="restoreResetAllOnly()">กู้คืน</button>' +
+          '</div>'
+        );
+      }
+
+      var tankResets = refillFilterConfig.resetByTank || {};
+      Object.keys(tankResets).forEach(function(k) {
+        var ts = Number(tankResets[k]) || 0;
+        if (ts > 0) {
+          var spec = TANK_SPECS[k] || { shortName: k, icon: '🛢️' };
+          var tStr = new Date(ts).toLocaleString('th-TH');
+          itemsHtml.push(
+            '<div class="d-flex justify-content-between align-items-center py-1 border-bottom border-secondary">' +
+              '<span>' + spec.icon + ' ล้างเฉพาะ <b>' + spec.shortName + '</b> เริ่มเก็บใหม่ตั้งแต่: <b class="text-warning">' + tStr + '</b></span>' +
+              '<button type="button" class="btn btn-xs btn-outline-info py-0 px-2" style="font-size:11px;" onclick="restoreSingleTankReset(\'' + k + '\')">กู้คืน</button>' +
+            '</div>'
+          );
+        }
+      });
+
+      var delCount = (refillFilterConfig.deletedItems || []).length;
+      if (delCount > 0) {
+        itemsHtml.push(
+          '<div class="d-flex justify-content-between align-items-center py-1">' +
+            '<span><i class="bi bi-x-circle text-danger me-1"></i>ลบออกทีละรายการไว้จำนวน <b class="text-warning">' + delCount + '</b> รายการ</span>' +
+            '<button type="button" class="btn btn-xs btn-outline-info py-0 px-2" style="font-size:11px;" onclick="restoreDeletedItemsOnly()">กู้คืนทั้งหมด</button>' +
+          '</div>'
+        );
+      }
+
+      if (itemsHtml.length === 0) {
+        listEl.innerHTML = '<span class="text-success"><i class="bi bi-check-circle me-1"></i>แสดงประวัติการเติมทั้งหมดตามปกติ (ยังไม่มีรายการที่ถูกลบหรือล้างไว้)</span>';
+        if (restoreAllBtn) restoreAllBtn.classList.add('d-none');
+      } else {
+        listEl.innerHTML = itemsHtml.join('');
+        if (restoreAllBtn) restoreAllBtn.classList.remove('d-none');
       }
     }
 
@@ -3769,7 +4661,7 @@
 
       var totalRecords = currentRefillList.length;
       if (totalRecords === 0) {
-        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4 text-light"><i class="bi bi-info-circle text-info me-2"></i>ไม่พบประวัติการเติมสารเคมีที่ปริมาณเพิ่มขึ้น ≥ 10% ในช่วงเวลาที่เลือก</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" class="text-center py-4 text-light"><i class="bi bi-info-circle text-info me-2"></i>ไม่พบประวัติการเติมสารเคมีที่ปริมาณเพิ่มขึ้น ≥ 10% ในช่วงเวลาที่เลือก</td></tr>';
         if (paginationWrapper) paginationWrapper.style.setProperty('display', 'none', 'important');
         return;
       }
@@ -3783,6 +4675,7 @@
 
       var html = '';
       pageRows.forEach(function(r, index) {
+        var globalIdx = startIndex + index;
         var startD = new Date(r.startTime);
         var endD = new Date(r.endTime);
 
@@ -3791,7 +4684,7 @@
         var endStr = pad(endD.getHours()) + ':' + pad(endD.getMinutes());
 
         html += '<tr>' +
-          '<td class="col-idx">' + (startIndex + index + 1) + '</td>' +
+          '<td class="col-idx">' + (globalIdx + 1) + '</td>' +
           '<td class="text-center font-monospace small text-white fw-bold">' + startStr + '</td>' +
           '<td class="text-center font-monospace small text-light">' + endStr + ' น.</td>' +
           '<td class="text-center small text-info fw-semibold">' + r.durationMins + ' นาที</td>' +
@@ -3805,6 +4698,11 @@
           '<td class="text-num fw-bold fs-6 text-success">+' + Number(r.addedVol.toFixed(1)).toLocaleString() + '</td>' +
           '<td class="text-center"><span class="badge bg-success text-white border border-success fw-bold fs-6">+' + r.pct.toFixed(1) + '%</span></td>' +
           '<td class="text-center"><span class="badge bg-success-subtle text-success border border-success"><i class="bi bi-check-circle me-1"></i>เติมสารสำเร็จ</span></td>' +
+          '<td class="text-center">' +
+            '<button type="button" class="btn btn-sm btn-outline-danger py-0 px-2" onclick="deleteSingleRefillEvent(' + globalIdx + ')" title="ลบรายการนี้ออก">' +
+              '<i class="bi bi-trash3"></i>' +
+            '</button>' +
+          '</td>' +
         '</tr>';
       });
 
@@ -3995,7 +4893,8 @@
 
     // ฟังก์ชันส่งออกประวัติการเติมสารเคมีลงแท็งก์เป็นไฟล์ Excel (.xlsx)
     function exportRefillToExcel() {
-      if (!detectedRefillEvents || detectedRefillEvents.length === 0) {
+      var listToExport = Array.isArray(currentRefillList) ? currentRefillList : [];
+      if (listToExport.length === 0) {
         alert('ไม่พบข้อมูลประวัติการเติมสารเคมีสำหรับส่งออก Excel');
         return;
       }
@@ -4014,7 +4913,7 @@
         ['ลำดับ', 'วัน-เวลาเริ่มเติม', 'เวลาเสร็จสิ้น', 'ระยะเวลา (นาที)', 'ชื่อถัง/สารเคมี', 'ก่อนเติม (L)', 'หลังเติม (L)', 'ปริมาณที่เติม (+L)', '% ที่เพิ่มขึ้น', 'สถานะ']
       ];
 
-      detectedRefillEvents.forEach(function(r, idx) {
+      listToExport.forEach(function(r, idx) {
         data.push([
           idx + 1,
           new Date(r.startTime).toLocaleString('th-TH'),
