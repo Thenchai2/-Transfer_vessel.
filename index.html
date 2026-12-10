@@ -2610,6 +2610,21 @@
     // ตัวแปรจดจำ Signature ข้อมูลล่าสุด เพื่อป้องกันการวาด DOM และกราฟใหม่โดยไม่จำเป็น (แก้ปัญหากราฟกระพริบ 100%)
     var lastDosingDataSignature = "";
 
+    // ปรับแก้ข้อมูลอัตโนมัติ: หาก Resulting weight และ Actual weight เป็น 0 (หรือว่าง) แต่ Target weight > 0
+    // ให้เอาค่า Target weight ไปใส่ใน Resulting weight และ Actual weight แทนทันที
+    function normalizeDosingRow(row) {
+      if (!Array.isArray(row)) return row;
+      var t = parseCleanNum(row[1]);
+      var r = parseCleanNum(row[2]);
+      var a = parseCleanNum(row[3]);
+
+      if (!isNaN(t) && t > 0 && (isNaN(r) || r === 0) && (isNaN(a) || a === 0)) {
+        var cleanTarget = String(row[1]).replace(/^['"\s]+/, '').trim();
+        return [row[0], row[1], cleanTarget, cleanTarget, row[4]];
+      }
+      return row;
+    }
+
     function onSuccess(data, isSilent) {
       isDosingDataLoading = false;
       document.getElementById('comm-status').innerText = 'ออนไลน์';
@@ -2634,7 +2649,7 @@
         return;
       }
 
-      var newRawData = rows.slice(1);
+      var newRawData = rows.slice(1).map(normalizeDosingRow);
 
       // ตรวจสอบและสั่งพิมพ์สติ๊กเกอร์อัตโนมัติหากมีข้อมูลใหม่ (Auto-Print Zebra ZD421)
       checkAutoPrint(newRawData);

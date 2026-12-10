@@ -51,39 +51,32 @@ function doPost(e) {
   var d5076_weight = data.D5076_weight; 
 
   // --- บันทึกข้อมูลลงชีตเดียว และเพิ่มชื่อตาชั่งต่อท้าย ---
+  // เงื่อนไขพิเศษ: หาก Resulting weight และ Actual weight เป็น 0 (หรือว่าง) แต่ Target weight > 0
+  // ให้เอาค่า Target weight ไปใส่ใน Resulting weight และ Actual weight แทนทันที
+  function appendScaleRecord(scaleName, targetVal, resultingVal, actualVal) {
+    if (targetVal === undefined && resultingVal === undefined && actualVal === undefined) return;
+    var norm = normalizeDosingWeights(targetVal, resultingVal, actualVal);
+    mainSheet.appendRow([timestamp, norm.target, norm.resultingSheet, norm.actual, scaleName]);
+    influxLines.push(formatLineProtocol(scaleName, norm.target, norm.resultingRaw, norm.actual, timestamp));
+  }
 
   // รายการบันทึก Line Protocol ส่งไปยัง InfluxDB ควบคู่กัน (Dual-Write)
   var influxLines = [];
 
   // 1. ข้อมูล "Mode Timer  LS9"
-  if (d5032 !== undefined || data.D102 !== undefined || d5040 !== undefined) {
-    mainSheet.appendRow([timestamp, d5032, d102, d5040, "Mode Timer  LS9"]);
-    influxLines.push(formatLineProtocol("Mode Timer  LS9", d5032, data.D102, d5040, timestamp));
-  }
+  appendScaleRecord("Mode Timer  LS9", d5032, data.D102, d5040);
 
   // 2. ข้อมูล "Mode Timer  UD1"
-  if (d5048 !== undefined || data.D118 !== undefined || d5052 !== undefined) {
-    mainSheet.appendRow([timestamp, d5048, d118, d5052, "Mode Timer  UD1"]); 
-    influxLines.push(formatLineProtocol("Mode Timer  UD1", d5048, data.D118, d5052, timestamp));
-  }
+  appendScaleRecord("Mode Timer  UD1", d5048, data.D118, d5052);
 
   // 3. ข้อมูล "Mode Timer  LAS"
-  if (d5060 !== undefined || data.D134 !== undefined || d5064 !== undefined) {
-    mainSheet.appendRow([timestamp, d5060, d134, d5064, "Mode Timer  LAS"]); 
-    influxLines.push(formatLineProtocol("Mode Timer  LAS", d5060, data.D134, d5064, timestamp));
-  }
+  appendScaleRecord("Mode Timer  LAS", d5060, data.D134, d5064);
 
-  // 4. ข้อมูล "Mode Timer  CAUSTIC SODA 50%" 
-  if (d5072 !== undefined || data.D150 !== undefined || d5076 !== undefined) {
-    mainSheet.appendRow([timestamp, d5072, d150, d5076, "Mode Timer  CAUSTIC SODA 50%"]); 
-    influxLines.push(formatLineProtocol("Mode Timer  CAUSTIC SODA 50%", d5072, data.D150, d5076, timestamp));
-  }
+  // 4. ข้อมูล "Mode Timer  CAUSTIC SODA 50%"
+  appendScaleRecord("Mode Timer  CAUSTIC SODA 50%", d5072, data.D150, d5076);
 
   // 5. ข้อมูล "Mode Weight  CAUSTIC SODA 50%"
-  if (d5108 !== undefined || data.D178 !== undefined || d5076_weight !== undefined) {
-    mainSheet.appendRow([timestamp, d5108, d178, d5076_weight, "Mode Weight  CAUSTIC SODA 50%"]); 
-    influxLines.push(formatLineProtocol("Mode Weight  CAUSTIC SODA 50%", d5108, data.D178, d5076_weight, timestamp));
-  }
+  appendScaleRecord("Mode Weight  CAUSTIC SODA 50%", d5108, data.D178, d5076_weight);
 
   // ส่งบันทึกเข้า InfluxDB Cloud ทันที (Dual-Write)
   if (influxLines.length > 0) {
@@ -219,11 +212,12 @@ function getDashboardData() {
     if (idx === 0) return row; // แถวหัวตารางคงเดิม
     var dateVal = row[0];
     var dateStr = (dateVal instanceof Date) ? dateVal.toISOString() : (dateVal ? String(dateVal) : "");
+    var norm = normalizeDosingWeights(row[1], row[2], row[3]);
     return [
       dateStr,
-      row[1],
-      row[2],
-      row[3],
+      norm.target,
+      norm.resultingRaw,
+      norm.actual,
       row[4] ? String(row[4]) : ""
     ];
   });
@@ -244,14 +238,39 @@ var INFLUX_CONFIG = {
   token: "2mhFfgP3IM3D3s0kptYjHU8JJiC_nKhgfEkxSeLNh89LrKKQCKjcTmqnN3iF487SYMz4lAWI-MAJzay_Gv8m_A=="
 };
 
-function formatLineProtocol(scaleName, targetVal, resultingVal, actualVal, dateObj) {
-  function cleanNum(val) {
-    if (val === undefined || val === null || val === '') return NaN;
-    var s = String(val).replace(/^['"\s]+/, '').replace(/,/g, '').trim();
-    var n = parseFloat(s);
-    return isNaN(n) ? NaN : n;
+// --- ฟังก์ชันช่วยแปลงตัวเลข และแทนค่า Resulting/Actual ด้วย Target เมื่อทั้งคู่เป็น 0 ---
+function cleanWeightNum(val) {
+  if (val === undefined || val === null || val === '') return NaN;
+  var s = String(val).replace(/^['"\s]+/, '').replace(/,/g, '').trim();
+  var n = parseFloat(s);
+  return isNaN(n) ? NaN : n;
+}
+
+function normalizeDosingWeights(targetVal, resultingVal, actualVal) {
+  var t = cleanWeightNum(targetVal);
+  var r = cleanWeightNum(resultingVal);
+  var a = cleanWeightNum(actualVal);
+
+  // หาก Resulting weight และ Actual weight เป็น 0 (หรือว่าง) แต่ Target weight > 0
+  // ให้เอาค่า Target weight ไปใส่ใน Resulting weight และ Actual weight แทนเลย
+  if (!isNaN(t) && t > 0 && (isNaN(r) || r === 0) && (isNaN(a) || a === 0)) {
+    return {
+      target: targetVal,
+      resultingRaw: t,
+      resultingSheet: "'" + t,
+      actual: t
+    };
   }
 
+  return {
+    target: targetVal,
+    resultingRaw: resultingVal,
+    resultingSheet: (resultingVal !== undefined) ? "'" + resultingVal : undefined,
+    actual: actualVal
+  };
+}
+
+function formatLineProtocol(scaleName, targetVal, resultingVal, actualVal, dateObj) {
   var chem = "Other";
   if (scaleName.indexOf("CAUSTIC") > -1) chem = "CAUSTIC SODA 50%";
   else if (scaleName.indexOf("LS9") > -1) chem = "LS9";
@@ -262,9 +281,10 @@ function formatLineProtocol(scaleName, targetVal, resultingVal, actualVal, dateO
   if (scaleName.indexOf("Mode Weight") > -1) mode = "Mode Weight";
   else if (scaleName.indexOf("Mode Timer") > -1) mode = "Mode Timer";
 
-  var t = cleanNum(targetVal);
-  var r = cleanNum(resultingVal);
-  var a = cleanNum(actualVal);
+  var norm = normalizeDosingWeights(targetVal, resultingVal, actualVal);
+  var t = cleanWeightNum(norm.target);
+  var r = cleanWeightNum(norm.resultingRaw);
+  var a = cleanWeightNum(norm.actual);
 
   var effA = (!isNaN(a) && a !== 0) ? a : ((!isNaN(r) && r !== 0) ? r : 0);
   var effT = !isNaN(t) ? t : 0;
